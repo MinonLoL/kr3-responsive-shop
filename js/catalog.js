@@ -232,6 +232,69 @@
     });
   }
 
+  // --- Интерактивный 3D-кубик «Случайная игра вечера» ---
+  const diceCube = document.getElementById('dice-3d');
+  const diceRollBtn = document.getElementById('dice-roll-btn');
+  const diceStatus = document.getElementById('dice-status');
+  let diceSpinCount = 0;
+  let lastPickedCard = null;
+  let diceBusy = false;
+
+  const faceRotations = {
+    1: [0, 0],
+    2: [0, -90],
+    3: [-90, 0],
+    4: [90, 0],
+    5: [0, 90],
+    6: [0, 180]
+  };
+
+  if (diceRollBtn && diceCube) {
+    diceRollBtn.addEventListener('click', () => {
+      if (diceBusy) return;
+      const visibleCards = cards.filter((c) => !c.hidden);
+      if (visibleCards.length === 0) {
+        if (typeof window.hkShowToast === 'function') {
+          window.hkShowToast('Нет видимых игр для выбора — сбросьте фильтры!');
+        }
+        return;
+      }
+
+      diceBusy = true;
+      diceRollBtn.disabled = true;
+
+      cards.forEach((c) => c.classList.remove('product-card--dice-picked'));
+
+      const rolled = Math.floor(Math.random() * 6) + 1;
+      diceSpinCount += 1;
+      const [rx, ry] = faceRotations[rolled];
+      const extraSpin = diceSpinCount * 720;
+      diceCube.style.transform = `rotateX(${rx + extraSpin}deg) rotateY(${ry + extraSpin}deg)`;
+
+      let pool = visibleCards;
+      if (visibleCards.length > 1 && lastPickedCard) {
+        pool = visibleCards.filter((c) => c !== lastPickedCard);
+      }
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      lastPickedCard = picked;
+      const pickedTitle = picked.querySelector('.product-card__title a')?.textContent.trim() || 'Настольная игра';
+
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(() => {
+        picked.classList.add('is-revealed', 'product-card--dice-picked');
+        picked.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        if (diceStatus) {
+          diceStatus.innerHTML = `Выпало <strong>${rolled}</strong> — кости выбрали: <strong>«${pickedTitle}»</strong>`;
+        }
+        if (typeof window.hkShowToast === 'function') {
+          window.hkShowToast(`Кубик выбросил ${rolled}: игра вечера — «${pickedTitle}»!`);
+        }
+        diceBusy = false;
+        diceRollBtn.disabled = false;
+      }, reduced ? 50 : 880);
+    });
+  }
+
   window.addEventListener('resize', updateHeaderHeight);
   updateHeaderHeight();
   applyCatalog();

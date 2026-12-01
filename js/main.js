@@ -321,7 +321,200 @@
     });
   }
 
-  // --- 8. Инициализация при загрузке страницы ---
+  // --- 8. Визуальные вау-эффекты (Прогресс, Scroll Reveal, 3D Tilt, Hero Искры) ---
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function initScrollProgressBar() {
+    const bar = document.createElement('div');
+    bar.className = 'scroll-progress-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+
+    let rafId = null;
+    function updateBar() {
+      const doc = document.documentElement;
+      const maxScroll = doc.scrollHeight - window.innerHeight;
+      const ratio = maxScroll > 0 ? Math.min(Math.max(window.scrollY / maxScroll, 0), 1) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+      rafId = null;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateBar);
+      }
+    }, { passive: true });
+    updateBar();
+  }
+
+  function initScrollReveal() {
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
+
+    const targets = document.querySelectorAll(
+      '.product-card, .trust-card, .review-card, .checkout-step, .contact-card, .promo-banner, .newsletter-card'
+    );
+    if (!targets.length) return;
+
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    const parentCounts = new WeakMap();
+    targets.forEach((el) => {
+      const parent = el.parentElement;
+      const idx = parent ? (parentCounts.get(parent) || 0) : 0;
+      if (parent) parentCounts.set(parent, idx + 1);
+      el.style.setProperty('--reveal-delay', `${Math.min(idx * 45, 240)}ms`);
+      el.classList.add('reveal-ready');
+      observer.observe(el);
+    });
+  }
+
+  function initSpotlightAndTilt() {
+    if (prefersReducedMotion) return;
+    if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    const cards = document.querySelectorAll('.product-card, .promo-banner, .trust-card');
+    cards.forEach((card) => {
+      const isTiltCard = card.classList.contains('product-card');
+
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mx', `${x.toFixed(1)}px`);
+        card.style.setProperty('--my', `${y.toFixed(1)}px`);
+
+        if (isTiltCard) {
+          const rx = ((0.5 - y / rect.height) * 7).toFixed(2);
+          const ry = ((x / rect.width - 0.5) * 8).toFixed(2);
+          card.style.setProperty('--rx', `${rx}deg`);
+          card.style.setProperty('--ry', `${ry}deg`);
+          card.classList.add('is-tilting');
+        }
+      });
+
+      card.addEventListener('mouseleave', () => {
+        if (isTiltCard) {
+          card.classList.remove('is-tilting');
+          card.style.setProperty('--rx', '0deg');
+          card.style.setProperty('--ry', '0deg');
+        }
+      });
+    });
+  }
+
+  function initHeroEffects() {
+    const hero = document.querySelector('.hero');
+    const canvas = document.getElementById('hero-embers');
+    if (!hero || prefersReducedMotion) return;
+
+    // Тонкий 3D-параллакс слоёв Hero за курсором
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const badge = hero.querySelector('.hero__badge');
+      const picture = hero.querySelector('.hero__picture');
+
+      hero.addEventListener('mousemove', (e) => {
+        const rect = hero.getBoundingClientRect();
+        const dx = (e.clientX - rect.left) / rect.width - 0.5;
+        const dy = (e.clientY - rect.top) / rect.height - 0.5;
+        if (badge) {
+          badge.style.transform = `rotate(-7deg) translate3d(${(-dx * 12).toFixed(1)}px, ${(-dy * 10).toFixed(1)}px, 0)`;
+        }
+        if (picture) {
+          picture.style.transform = `translate3d(${(dx * 14).toFixed(1)}px, ${(dy * 10).toFixed(1)}px, 0)`;
+        }
+      });
+
+      hero.addEventListener('mouseleave', () => {
+        if (badge) badge.style.transform = '';
+        if (picture) picture.style.transform = '';
+      });
+    }
+
+    // Золотые искры на Canvas
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    const particles = [];
+    const COUNT = 28;
+
+    function resize() {
+      const rect = hero.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function createParticle(randomY) {
+      return {
+        x: Math.random() * (width || 800),
+        y: randomY ? Math.random() * (height || 400) : (height || 400) + 10,
+        r: 1 + Math.random() * 2.2,
+        vy: 0.25 + Math.random() * 0.45,
+        vx: (Math.random() - 0.5) * 0.35,
+        alpha: 0.25 + Math.random() * 0.65,
+        phase: Math.random() * Math.PI * 2
+      };
+    }
+
+    resize();
+    for (let i = 0; i < COUNT; i++) {
+      particles.push(createParticle(true));
+    }
+
+    window.addEventListener('resize', resize, { passive: true });
+
+    let animId = null;
+    function tick() {
+      if (!document.hidden && width > 0 && height > 0) {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.y -= p.vy;
+          p.phase += 0.025;
+          p.x += p.vx + Math.sin(p.phase) * 0.22;
+
+          if (p.y < -12 || p.x < -15 || p.x > width + 15) {
+            particles[i] = createParticle(false);
+            continue;
+          }
+
+          const pulse = p.alpha * (0.65 + 0.35 * Math.sin(p.phase * 1.4));
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(251, 191, 36, ${pulse.toFixed(3)})`;
+          ctx.shadowColor = 'rgba(245, 158, 11, 0.8)';
+          ctx.shadowBlur = 8;
+          ctx.fill();
+        }
+      }
+      animId = window.requestAnimationFrame(tick);
+    }
+
+    animId = window.requestAnimationFrame(tick);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && animId) {
+        window.cancelAnimationFrame(animId);
+        animId = null;
+      } else if (!document.hidden && !animId) {
+        animId = window.requestAnimationFrame(tick);
+      }
+    });
+  }
+
+  // --- 9. Инициализация при загрузке страницы ---
   function init() {
     updateWishlistUI();
     initProfileDialog();
@@ -330,6 +523,10 @@
     initToTopButton();
     initPhoneMasks();
     initNewsletterForm();
+    initScrollProgressBar();
+    initScrollReveal();
+    initSpotlightAndTilt();
+    initHeroEffects();
   }
 
   if (document.readyState === 'loading') {

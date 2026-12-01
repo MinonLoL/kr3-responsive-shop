@@ -229,16 +229,18 @@ dialog {
 }
 
 .site-header__logo-icon {
-  width: 32px;
-  height: 32px;
-  color: #ffffff;
+  width: 36px;
+  height: 36px;
+  color: var(--color-primary);
+  filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.28));
   flex-shrink: 0;
-  transition: transform var(--transition), color var(--transition);
+  transition: transform var(--transition), color var(--transition), filter var(--transition);
 }
 
 .site-header__logo:hover .site-header__logo-icon {
-  transform: rotate(-8deg) scale(1.08);
-  color: var(--color-primary);
+  transform: rotate(-6deg) scale(1.08);
+  color: #fbbf24;
+  filter: drop-shadow(0 4px 12px rgba(245, 158, 11, 0.5));
 }
 
 .site-header__logo-text {
@@ -2317,12 +2319,22 @@ dialog {
 }
 
 .site-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-heading);
   font-size: 22px;
   font-weight: 800;
   color: var(--color-text);
   margin-top: 0;
   margin-bottom: var(--space-xs);
+}
+
+.site-footer__brand-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--color-primary);
+  flex-shrink: 0;
 }
 
 .site-footer__tagline {
@@ -3299,6 +3311,258 @@ dialog {
     bottom: auto;
     justify-content: center;
     text-align: center;
+  }
+}
+
+/* ==========================================================================
+   13. Визуальные вау-эффекты (Scroll Progress, Hero Embers, 3D Tilt, 3D Dice)
+   ========================================================================== */
+
+/* 1. Золотая линия прогресса прокрутки в самом верху экрана */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 10001;
+  background: linear-gradient(90deg, #b45309 0%, #f59e0b 55%, #fde68a 100%);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.75);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* 2. Живые золотые искры и параллакс в Hero-сцене */
+.hero__embers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero__content,
+.hero__picture {
+  position: relative;
+  z-index: 2;
+}
+
+.hero__badge,
+.hero__picture {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+/* 3. 3D-наклон и живой световой блик фольги за курсором */
+.product-card,
+.promo-banner,
+.trust-card,
+.checkout-step {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-card::before,
+  .promo-banner::before,
+  .trust-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      340px circle at var(--mx) var(--my),
+      rgba(251, 191, 36, 0.16),
+      rgba(245, 158, 11, 0.05) 45%,
+      transparent 75%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .trust-card {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-card:hover::before,
+  .promo-banner:hover::before,
+  .trust-card:hover::before {
+    opacity: 1;
+  }
+
+  .product-card.is-tilting:hover {
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-5px);
+    transition: transform 0.1s ease-out, box-shadow var(--transition-smooth), border-color var(--transition-smooth);
+  }
+}
+
+/* 4. Каскадное появление элементов при скролле */
+.reveal-ready {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-ready.is-revealed:not(:hover) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-ready.is-revealed {
+  opacity: 1;
+}
+
+.reveal-ready.is-revealed:hover {
+  transition-delay: 0ms;
+}
+
+/* 5. Интерактивный 3D-кубик «Случайная игра вечера» в каталоге */
+.dice-roller-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 16px 20px;
+  margin-bottom: var(--space-md);
+  background: radial-gradient(circle at 12% 50%, rgba(245, 158, 11, 0.14), transparent 55%),
+              linear-gradient(135deg, #1b130b 0%, #140e08 100%);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.dice-roller-card__main {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: 1 1 280px;
+}
+
+.dice-scene {
+  width: 52px;
+  height: 52px;
+  perspective: 260px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dice-3d {
+  width: 44px;
+  height: 44px;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(-20deg) rotateY(28deg);
+  transition: transform 0.9s cubic-bezier(0.18, 0.9, 0.25, 1);
+}
+
+.dice-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #2a1e13 0%, #171009 100%);
+  border: 1.5px solid rgba(245, 158, 11, 0.7);
+  box-shadow: inset 0 0 10px rgba(245, 158, 11, 0.18);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 6px;
+  place-items: center;
+  backface-visibility: hidden;
+}
+
+.dice-face--1 { transform: rotateY(0deg) translateZ(22px); }
+.dice-face--2 { transform: rotateY(90deg) translateZ(22px); }
+.dice-face--3 { transform: rotateX(90deg) translateZ(22px); }
+.dice-face--4 { transform: rotateX(-90deg) translateZ(22px); }
+.dice-face--5 { transform: rotateY(-90deg) translateZ(22px); }
+.dice-face--6 { transform: rotateY(180deg) translateZ(22px); }
+
+.dice-pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fde68a, #f59e0b);
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.8);
+}
+
+.dice-roller-card__title {
+  margin: 0 0 4px;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 800;
+  color: #fdfbf7;
+}
+
+.dice-roller-card__status {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-muted);
+  line-height: 1.4;
+}
+
+.dice-roller-card__status strong {
+  color: var(--color-primary);
+}
+
+.dice-roller-card__btn {
+  min-height: 44px;
+  padding: 10px 20px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Золотое выделение карточки, выпавшей на кубике */
+.product-card--dice-picked {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.65),
+              0 18px 40px rgba(0, 0, 0, 0.75),
+              0 0 36px rgba(245, 158, 11, 0.45) !important;
+  animation: diceGlowPulse 1.6s ease-in-out 2;
+}
+
+@keyframes diceGlowPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.65),
+                0 18px 40px rgba(0, 0, 0, 0.75),
+                0 0 28px rgba(245, 158, 11, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.9),
+                0 18px 44px rgba(0, 0, 0, 0.8),
+                0 0 48px rgba(245, 158, 11, 0.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .hero__embers {
+    display: none;
+  }
+
+  .dice-3d {
+    transition: none;
+  }
+
+  .product-card.is-tilting:hover {
+    transform: none;
   }
 }
 
