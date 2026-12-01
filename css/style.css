@@ -229,16 +229,18 @@ dialog {
 }
 
 .site-header__logo-icon {
-  width: 32px;
-  height: 32px;
-  color: #ffffff;
+  width: 36px;
+  height: 36px;
+  color: var(--color-primary);
+  filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.28));
   flex-shrink: 0;
-  transition: transform var(--transition), color var(--transition);
+  transition: transform var(--transition), color var(--transition), filter var(--transition);
 }
 
 .site-header__logo:hover .site-header__logo-icon {
-  transform: rotate(-8deg) scale(1.08);
-  color: var(--color-primary);
+  transform: rotate(-6deg) scale(1.08);
+  color: #fbbf24;
+  filter: drop-shadow(0 4px 12px rgba(245, 158, 11, 0.5));
 }
 
 .site-header__logo-text {
@@ -2317,12 +2319,22 @@ dialog {
 }
 
 .site-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-heading);
   font-size: 22px;
   font-weight: 800;
   color: var(--color-text);
   margin-top: 0;
   margin-bottom: var(--space-xs);
+}
+
+.site-footer__brand-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--color-primary);
+  flex-shrink: 0;
 }
 
 .site-footer__tagline {
