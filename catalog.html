@@ -161,6 +161,58 @@
       <section class="catalog-products">
         <h2 class="section__title">Список товаров</h2>
 
+        <!-- Интерактивный 3D-кубик: случайная игра вечера -->
+        <div class="dice-roller-card" id="dice-roller">
+          <div class="dice-roller-card__main">
+            <div class="dice-scene" aria-hidden="true">
+              <div class="dice-3d" id="dice-3d">
+                <div class="dice-face dice-face--1">
+                  <span class="dice-pip" style="grid-area: 2 / 2;"></span>
+                </div>
+                <div class="dice-face dice-face--2">
+                  <span class="dice-pip" style="grid-area: 1 / 1;"></span>
+                  <span class="dice-pip" style="grid-area: 3 / 3;"></span>
+                </div>
+                <div class="dice-face dice-face--3">
+                  <span class="dice-pip" style="grid-area: 1 / 1;"></span>
+                  <span class="dice-pip" style="grid-area: 2 / 2;"></span>
+                  <span class="dice-pip" style="grid-area: 3 / 3;"></span>
+                </div>
+                <div class="dice-face dice-face--4">
+                  <span class="dice-pip" style="grid-area: 1 / 1;"></span>
+                  <span class="dice-pip" style="grid-area: 1 / 3;"></span>
+                  <span class="dice-pip" style="grid-area: 3 / 1;"></span>
+                  <span class="dice-pip" style="grid-area: 3 / 3;"></span>
+                </div>
+                <div class="dice-face dice-face--5">
+                  <span class="dice-pip" style="grid-area: 1 / 1;"></span>
+                  <span class="dice-pip" style="grid-area: 1 / 3;"></span>
+                  <span class="dice-pip" style="grid-area: 2 / 2;"></span>
+                  <span class="dice-pip" style="grid-area: 3 / 1;"></span>
+                  <span class="dice-pip" style="grid-area: 3 / 3;"></span>
+                </div>
+                <div class="dice-face dice-face--6">
+                  <span class="dice-pip" style="grid-area: 1 / 1;"></span>
+                  <span class="dice-pip" style="grid-area: 1 / 3;"></span>
+                  <span class="dice-pip" style="grid-area: 2 / 1;"></span>
+                  <span class="dice-pip" style="grid-area: 2 / 3;"></span>
+                  <span class="dice-pip" style="grid-area: 3 / 1;"></span>
+                  <span class="dice-pip" style="grid-area: 3 / 3;"></span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="dice-roller-card__title">Не знаете, во что сыграть сегодня?</h3>
+              <p class="dice-roller-card__status" id="dice-status" aria-live="polite">
+                Бросьте золотой кубик — выберем игру вечера из доступных в каталоге.
+              </p>
+            </div>
+          </div>
+          <button class="button button--primary dice-roller-card__btn" type="button" id="dice-roll-btn">
+            Бросить кубик
+          </button>
+        </div>
+
         <div class="catalog-search">
           <svg class="catalog-search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
