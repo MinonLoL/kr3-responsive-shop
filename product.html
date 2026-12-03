@@ -89,13 +89,14 @@
     <nav class="breadcrumbs" aria-label="Хлебные крошки">
       <a class="breadcrumbs__link" href="index.html">Главная</a>
       <a class="breadcrumbs__link" href="catalog.html">Каталог</a>
-      <span class="breadcrumbs__current">Каркассон</span>
+      <span class="breadcrumbs__current" id="product-breadcrumb">Каркассон</span>
     </nav>
 
     <!-- Основной блок товара -->
     <section class="product section">
       <img
         class="product__image"
+        id="product-image"
         src="images/product-1.jpg"
         alt="Настольная игра «Каркассон»: коробка и компоненты"
         width="640"
@@ -103,29 +104,29 @@
       >
 
       <div class="product__info">
-        <p class="product__category">Категория: семейные стратегии · Артикул: HK-0101 · Издатель: Мир Хобби</p>
-        <h1 class="product__title">Каркассон</h1>
+        <p class="product__category" id="product-category">Категория: семейные стратегии · Артикул: HK-0101 · Издатель: Мир Хобби</p>
+        <h1 class="product__title" id="product-title">Каркассон</h1>
 
-        <ul class="product-card__features" aria-label="Параметры настольной игры">
+        <ul class="product-card__features" id="product-features" aria-label="Параметры настольной игры">
           <li><svg class="product-card__feature-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> 2–5 игроков</li>
           <li><svg class="product-card__feature-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="4" ry="4"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg> от 7 лет</li>
           <li><svg class="product-card__feature-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg> 35–45 мин</li>
         </ul>
 
-        <p class="product__rating">
+        <p class="product__rating" id="product-rating">
           <span role="img" aria-label="Оценка 5 из 5">★★★★★</span>
           4.9 · 48 проверенных отзывов покупателей
         </p>
 
-        <p class="product__price">
-          1990 руб.
-          <s class="product__old-price">2490 руб.</s>
-          <span class="product__save">Экономия 500 руб. (-20%)</span>
+        <p class="product__price" id="product-price-wrap">
+          <span id="product-price">1 990 руб.</span>
+          <s class="product__old-price" id="product-old-price">2 490 руб.</s>
+          <span class="product__save" id="product-save">Экономия 500 руб. (-20%)</span>
         </p>
 
-        <p class="product__stock product__stock--in">В наличии на складе: 14 шт. (Шоурум на Дмитровской: 3 шт.)</p>
+        <p class="product__stock product__stock--in" id="product-stock">В наличии на складе: 14 шт. (Шоурум на Дмитровской: 3 шт.)</p>
 
-        <p class="product__description">
+        <p class="product__description" id="product-description">
           «Каркассон» — признанный мировой шедевр среди настольных игр. Участники пошагово
           создают уникальное средневековое княжество из тайлов земель, возводя неприступные
           замки, монастыри и дороги, а деревянные фигурки подданных приносят победные очки.
@@ -134,10 +135,12 @@
         <fieldset class="product__options">
           <legend>Комплектация издания</legend>
           <label class="product__option">
-            <input type="radio" name="bundle" value="standard" checked> Базовое классическое издание (входит в цену)
+            <input type="radio" name="bundle" value="standard" checked>
+            <span id="bundle-standard-label">Базовое классическое издание (входит в цену)</span>
           </label>
           <label class="product__option">
-            <input type="radio" name="bundle" value="extended"> Издание с официальными мини-дополнениями «Река» и «Аббат» (+500 руб.)
+            <input type="radio" name="bundle" value="extended">
+            <span id="bundle-extended-label">Издание с официальными мини-дополнениями «Река» и «Аббат» (+500 руб.)</span>
           </label>
         </fieldset>
 
@@ -145,12 +148,13 @@
           <div class="product__quantity-wrapper">
             <label class="product__quantity-label" for="quantity">Количество</label>
             <div class="stepper" role="group" aria-label="Выбор количества товара">
-              <button type="button" class="stepper__btn stepper__btn--decrease" aria-label="Уменьшить количество" onclick="const q = document.getElementById('quantity'); if (parseInt(q.value) > parseInt(q.min || 1)) { q.value = parseInt(q.value) - 1; }">−</button>
+              <button type="button" class="stepper__btn stepper__btn--decrease" id="qty-decrease" aria-label="Уменьшить количество">−</button>
               <input class="stepper__input" id="quantity" name="quantity" type="number" min="1" max="14" value="1" readonly>
-              <button type="button" class="stepper__btn stepper__btn--increase" aria-label="Увеличить количество" onclick="const q = document.getElementById('quantity'); if (parseInt(q.value) < parseInt(q.max || 14)) { q.value = parseInt(q.value) + 1; }">+</button>
+              <button type="button" class="stepper__btn stepper__btn--increase" id="qty-increase" aria-label="Увеличить количество">+</button>
             </div>
           </div>
-          <a class="button button--primary" href="order.html">Оформить заявку</a>
+          <button class="button button--primary" type="button" id="product-add-cart-btn">В корзину</button>
+          <button class="button button--secondary" type="button" id="product-buy-now-btn">Купить сейчас</button>
           <button class="button button--secondary" type="button" data-id="carcassonne" id="product-page-fav-btn" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -172,12 +176,12 @@
     <!-- Подробное описание игрового процесса -->
     <section class="section">
       <h2 class="section__title">Об игре и механике</h2>
-      <p>
+      <p id="product-mechanics-desc">
         «Каркассон» завоевал миллионы поклонников по всему миру благодаря элегантным и интуитивно понятным правилам.
         В начале партии на столе лежит единственный стартовый тайл. Каждый ход игрок вслепую вытягивает новый квадрат местности
         и присоединяет его к уже выложенным, продолжая дороги, достраивая крепостные стены или расширяя зелёные поля.
       </p>
-      <ul>
+      <ul id="product-highlights">
         <li><strong>Простые правила:</strong> объясняются новичкам и детям буквально за 5–7 минут;</li>
         <li><strong>Высокая реиграбельность:</strong> случайный выход тайлов гарантирует, что каждая партия создаст неповторимую карту;</li>
         <li><strong>Премиальные компоненты:</strong> плотный износостойкий лён-картон и аккуратно выточенные деревянные миплы;</li>
@@ -189,7 +193,7 @@
     <section class="section">
       <div class="table-wrapper">
         <table class="product-table">
-          <caption>Характеристики настольной игры «Каркассон»</caption>
+          <caption id="product-specs-caption">Характеристики настольной игры «Каркассон»</caption>
           <thead>
             <tr>
               <th class="product-table__cell product-table__cell--head" scope="col">Параметр</th>
@@ -199,35 +203,35 @@
           <tbody>
             <tr>
               <th class="product-table__cell" scope="row">Жанр</th>
-              <td class="product-table__cell">Семейная стратегия, градостроение, контроль территорий</td>
+              <td class="product-table__cell" id="spec-genre">Семейная стратегия, градостроение, контроль территорий</td>
             </tr>
             <tr>
               <th class="product-table__cell" scope="row">Возраст игроков</th>
-              <td class="product-table__cell">От 7 лет (подходит для игры с детьми)</td>
+              <td class="product-table__cell" id="spec-age">От 7 лет (подходит для игры с детьми)</td>
             </tr>
             <tr>
               <th class="product-table__cell" scope="row">Количество игроков</th>
-              <td class="product-table__cell">От 2 до 5 человек (отличный дуэльный режим)</td>
+              <td class="product-table__cell" id="spec-players">От 2 до 5 человек (отличный дуэльный режим)</td>
             </tr>
             <tr>
               <th class="product-table__cell" scope="row">Время партии</th>
-              <td class="product-table__cell">35–45 минут</td>
+              <td class="product-table__cell" id="spec-duration">35–45 минут</td>
             </tr>
             <tr>
               <th class="product-table__cell" scope="row">Язык правил и компонентов</th>
-              <td class="product-table__cell">Русский (игра полностью языконезависима)</td>
+              <td class="product-table__cell" id="spec-language">Русский (игра полностью языконезависима)</td>
             </tr>
             <tr>
               <th class="product-table__cell" scope="row">Содержимое коробки</th>
-              <td class="product-table__cell">72 квадрата местности, 40 деревянных миплов 5 цветов, дорожка подсчёта очков, иллюстрированная книга правил</td>
+              <td class="product-table__cell" id="spec-contents">72 квадрата местности, 40 деревянных миплов 5 цветов, дорожка подсчёта очков, иллюстрированная книга правил</td>
             </tr>
             <tr>
               <th class="product-table__cell" scope="row">Размеры коробки</th>
-              <td class="product-table__cell">19 × 27,5 × 6,5 см</td>
+              <td class="product-table__cell" id="spec-box-size">19 × 27,5 × 6,5 см</td>
             </tr>
             <tr>
               <th class="product-table__cell" scope="row">Вес с упаковкой</th>
-              <td class="product-table__cell">0,75 кг</td>
+              <td class="product-table__cell" id="spec-weight">0,75 кг</td>
             </tr>
           </tbody>
         </table>
@@ -277,7 +281,7 @@
       <!-- Форма добавления отзыва с интерактивными звёздочками -->
       <div class="review-form-card" id="add-review-section">
         <h3 class="review-form-card__title">Оставить свой отзыв об игре</h3>
-        <p style="margin: 0 0 14px; font-size: 14px; color: var(--color-muted);">Поделитесь впечатлениями о качестве компонентов и игровом процессе «Каркассон»</p>
+        <p id="review-form-subtitle" style="margin: 0 0 14px; font-size: 14px; color: var(--color-muted);">Поделитесь впечатлениями о качестве компонентов и игровом процессе «Каркассон»</p>
         <form class="review-form" id="new-review-form">
           <div style="margin-bottom: 14px;">
             <label class="order-form__label" style="display: block; margin-bottom: 6px;">Ваша оценка:</label>
@@ -305,6 +309,12 @@
           <button class="button button--primary" type="submit" style="padding: 10px 24px; font-weight: 700;">Опубликовать отзыв</button>
         </form>
       </div>
+    </section>
+
+    <!-- Другие игры каталога -->
+    <section class="section" aria-labelledby="other-games-title">
+      <h2 class="section__title" id="other-games-title">Другие настольные игры каталога</h2>
+      <div class="product-switch-grid" id="product-switch-grid"></div>
     </section>
   </main>
 
@@ -482,6 +492,7 @@
     </div>
   </dialog>
 
+  <script src="js/products-data.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/product.js" defer></script>
 </body>

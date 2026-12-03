@@ -14,6 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/products-data.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -216,7 +217,7 @@
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
             </svg>
           </button>
-          <a href="product.html" class="product-card__image-link" aria-label="Карточка товара: Каркассон">
+          <a href="product.html?id=carcassonne" class="product-card__image-link" aria-label="Карточка товара: Каркассон">
             <img
               src="images/product-1.jpg"
               alt="Настольная игра Каркассон"
@@ -227,7 +228,7 @@
             >
           </a>
           <h3 class="product-card__title">
-            <a href="product.html">Каркассон</a>
+            <a href="product.html?id=carcassonne">Каркассон</a>
           </h3>
           <p class="product-card__rating"><span role="img" aria-label="Оценка 5 из 5">★★★★★</span> 4.9 · 48 отзывов</p>
           <p class="product-card__description">Легендарная семейная стратегия о строительстве средневековых замков, дорог и монастырей.</p>
@@ -238,9 +239,12 @@
           </ul>
           <p class="product-card__stock product-card__stock--in">В наличии (14 шт.)</p>
           <p class="product-card__price">1990 руб.<s class="product-card__old-price">2490 руб.</s></p>
-          <button class="button button--primary product-card__button" type="button" data-product="Каркассон">
-            Заказать
-          </button>
+          <div class="product-card__actions">
+            <button class="button button--primary product-card__button js-add-to-cart" type="button" data-id="carcassonne">
+              В корзину
+            </button>
+            <a class="button button--secondary product-card__details-link" href="product.html?id=carcassonne">Подробнее</a>
+          </div>
         </article>
 
         <article class="product-card" data-product="catan">
@@ -249,7 +253,7 @@
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
             </svg>
           </button>
-          <a href="product.html" class="product-card__image-link" aria-label="Карточка товара: Колонизаторы">
+          <a href="product.html?id=catan" class="product-card__image-link" aria-label="Карточка товара: Колонизаторы">
             <img
               src="images/product-2.jpg"
               alt="Настольная игра Колонизаторы"
@@ -260,7 +264,7 @@
             >
           </a>
           <h3 class="product-card__title">
-            <a href="product.html">Колонизаторы</a>
+            <a href="product.html?id=catan">Колонизаторы</a>
           </h3>
           <p class="product-card__rating"><span role="img" aria-label="Оценка 5 из 5">★★★★★</span> 4.8 · 36 отзывов</p>
           <p class="product-card__description">Мировой бестселлер об освоении острова, торговле ресурсами и развитии поселений.</p>
@@ -271,9 +275,12 @@
           </ul>
           <p class="product-card__stock product-card__stock--in">В наличии (8 шт.)</p>
           <p class="product-card__price">3490 руб.</p>
-          <button class="button button--primary product-card__button" type="button" data-product="Колонизаторы">
-            Заказать
-          </button>
+          <div class="product-card__actions">
+            <button class="button button--primary product-card__button js-add-to-cart" type="button" data-id="catan">
+              В корзину
+            </button>
+            <a class="button button--secondary product-card__details-link" href="product.html?id=catan">Подробнее</a>
+          </div>
         </article>
 
         <article class="product-card product-card--new" data-product="mars">
@@ -283,7 +290,7 @@
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
             </svg>
           </button>
-          <a href="product.html" class="product-card__image-link" aria-label="Карточка товара: Покорение Марса">
+          <a href="product.html?id=mars" class="product-card__image-link" aria-label="Карточка товара: Покорение Марса">
             <img
               src="images/product-3.jpg"
               alt="Настольная игра Покорение Марса"
@@ -294,7 +301,7 @@
             >
           </a>
           <h3 class="product-card__title">
-            <a href="product.html">Покорение Марса</a>
+            <a href="product.html?id=mars">Покорение Марса</a>
           </h3>
           <p class="product-card__rating"><span role="img" aria-label="Оценка 5 из 5">★★★★★</span> 4.9 · 28 отзывов</p>
           <p class="product-card__description">Глубокая научно-фантастическая стратегия об управлении корпорациями и терраформировании планеты.</p>
@@ -305,9 +312,12 @@
           </ul>
           <p class="product-card__stock product-card__stock--order">Под заказ (доставка 2 дня)</p>
           <p class="product-card__price">4990 руб.</p>
-          <button class="button button--primary product-card__button" type="button" data-product="Покорение Марса">
-            Заказать
-          </button>
+          <div class="product-card__actions">
+            <button class="button button--primary product-card__button js-add-to-cart" type="button" data-id="mars">
+              В корзину
+            </button>
+            <a class="button button--secondary product-card__details-link" href="product.html?id=mars">Подробнее</a>
+          </div>
         </article>
       </div>
     </section>
@@ -327,8 +337,8 @@
           <span class="promo-banner__discount">Экономия 1000 ₽ (-20%)</span>
         </div>
         <div class="promo-banner__actions">
-          <a class="button button--primary" href="order.html">Оформить заказ</a>
-          <a class="button button--secondary" href="product.html">Подробнее об игре</a>
+          <a class="button button--primary" href="order.html?add=carcassonne&bundle=extended">Оформить заказ</a>
+          <a class="button button--secondary" href="product.html?id=carcassonne">Подробнее об игре</a>
         </div>
       </div>
     </section>

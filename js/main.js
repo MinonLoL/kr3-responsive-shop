@@ -101,11 +101,156 @@
     }, 2800);
   }
 
+  // --- 1b. Полноценная корзина (Cart) в localStorage ---
+  const CART_KEY = 'hk_cart';
+  const LAST_ORDER_KEY = 'hk_last_order';
+
+  function getCart() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCart(items) {
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(items));
+    } catch {
+      // Игнорируем ошибки квот localStorage
+    }
+    updateCartUI();
+    document.dispatchEvent(new CustomEvent('hk:cart-updated'));
+  }
+
+  function getCatalogMap() {
+    return window.HK_PRODUCTS || {};
+  }
+
+  function getItemUnitPrice(item) {
+    const product = getCatalogMap()[item.id];
+    if (!product) return 0;
+    const ext = item.bundle === 'extended' ? Number(product.extendedAdd || 0) : 0;
+    return Number(product.price || 0) + ext;
+  }
+
+  function addToCart(productId, qty, bundle) {
+    const product = getCatalogMap()[productId];
+    if (!product) return false;
+    const addQty = Math.max(1, Number(qty || 1));
+    const edition = bundle === 'extended' ? 'extended' : 'standard';
+    const items = getCart();
+    const existing = items.find((it) => it.id === productId && it.bundle === edition);
+    const maxQty = Number(product.maxQty || 20);
+    if (existing) {
+      existing.qty = Math.min(maxQty, Number(existing.qty || 1) + addQty);
+    } else {
+      items.push({ id: productId, bundle: edition, qty: Math.min(maxQty, addQty) });
+    }
+    saveCart(items);
+    const editionLabel = edition === 'extended' ? ` (${product.extendedName || 'с доп.'})` : '';
+    showToast(`«${product.title}»${editionLabel} добавлена в корзину`);
+    return true;
+  }
+
+  function updateCartItemQty(index, delta) {
+    const items = getCart();
+    if (!items[index]) return;
+    const product = getCatalogMap()[items[index].id];
+    const maxQty = Number(product?.maxQty || 20);
+    const next = Number(items[index].qty || 1) + Number(delta || 0);
+    if (next <= 0) {
+      items.splice(index, 1);
+    } else {
+      items[index].qty = Math.min(maxQty, next);
+    }
+    saveCart(items);
+  }
+
+  function removeCartItem(index) {
+    const items = getCart();
+    if (!items[index]) return;
+    items.splice(index, 1);
+    saveCart(items);
+  }
+
+  function clearCart() {
+    saveCart([]);
+  }
+
+  function updateCartUI() {
+    const items = getCart();
+    const totalCount = items.reduce((sum, it) => sum + Number(it.qty || 1), 0);
+
+    document.querySelectorAll('.header-cart-badge').forEach((badge) => {
+      badge.textContent = totalCount;
+      badge.style.display = totalCount > 0 ? 'inline-flex' : 'none';
+    });
+
+    document.querySelectorAll('.header-action-icon--cart').forEach((link) => {
+      link.setAttribute('aria-label', `Корзина: ${totalCount} шт.`);
+    });
+  }
+
+  function saveLastOrder(orderInfo) {
+    try {
+      localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(orderInfo));
+    } catch {
+      // Игнорируем
+    }
+    updateProfileLastOrderUI();
+  }
+
+  function updateProfileLastOrderUI() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || 'null');
+      if (!saved) return;
+      const idEl = document.querySelector('.profile-order-card__id');
+      const statusEl = document.querySelector('.profile-order-card__status');
+      const detailsEl = document.querySelector('.profile-order-card__details');
+      if (idEl && saved.id) idEl.textContent = `Заказ ${saved.id}`;
+      if (statusEl && saved.status) statusEl.textContent = saved.status;
+      if (detailsEl && saved.details) detailsEl.textContent = saved.details;
+    } catch {
+      // Игнорируем
+    }
+  }
+
+  function initCartButtons() {
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.js-add-to-cart');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      const bundle = btn.dataset.bundle || 'standard';
+      const qty = Number(btn.dataset.qty || 1);
+      if (id && addToCart(id, qty, bundle)) {
+        const prevText = btn.dataset.origText || btn.textContent.trim();
+        btn.dataset.origText = prevText;
+        btn.textContent = 'В корзине ✓';
+        clearTimeout(Number(btn.dataset.timerId || 0));
+        const tid = setTimeout(() => {
+          btn.textContent = btn.dataset.origText || 'В корзину';
+        }, 1200);
+        btn.dataset.timerId = String(tid);
+      }
+    });
+  }
+
   // Экспорт для других скриптов
   window.hkGetWishlist = getWishlist;
   window.hkShowToast = showToast;
   window.hkToggleWishlist = toggleWishlist;
   window.hkUpdateWishlistUI = updateWishlistUI;
+  window.hkGetCart = getCart;
+  window.hkAddToCart = addToCart;
+  window.hkUpdateCartItemQty = updateCartItemQty;
+  window.hkRemoveCartItem = removeCartItem;
+  window.hkClearCart = clearCart;
+  window.hkGetItemUnitPrice = getItemUnitPrice;
+  window.hkSaveLastOrder = saveLastOrder;
 
   // --- 3. Личный кабинет (Profile Dialog) ---
   function initProfileDialog() {
@@ -116,6 +261,7 @@
       profileBtn.addEventListener('click', (e) => {
         e.preventDefault();
         updateWishlistUI();
+        updateProfileLastOrderUI();
         if (typeof profileDialog.showModal === 'function') {
           profileDialog.showModal();
         } else {
@@ -187,7 +333,7 @@
   // --- 5. Модальное окно быстрого заказа (index.html) ---
   function initOrderDialog() {
     const orderDialog = document.getElementById('order-dialog');
-    const orderButtons = document.querySelectorAll('.product-card__button');
+    const orderButtons = document.querySelectorAll('.product-card__button[data-product]:not(.js-add-to-cart)');
     const closeDialogButton = document.getElementById('close-order-dialog');
     const selectedProductInput = document.getElementById('selected-product');
     const orderForm = document.getElementById('order-form');
@@ -517,8 +663,11 @@
   // --- 9. Инициализация при загрузке страницы ---
   function init() {
     updateWishlistUI();
+    updateCartUI();
+    updateProfileLastOrderUI();
     initProfileDialog();
     initWishlistListeners();
+    initCartButtons();
     initOrderDialog();
     initToTopButton();
     initPhoneMasks();
