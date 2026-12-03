@@ -73,13 +73,13 @@
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
         </button>
-        <a class="header-action-icon header-action-icon--cart" href="order.html" aria-label="Корзина: 1 товар" title="Корзина">
+        <a class="header-action-icon header-action-icon--cart" href="order.html" aria-label="Корзина: 0 товаров" title="Корзина">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="9" cy="21" r="1"></circle>
             <circle cx="20" cy="21" r="1"></circle>
             <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
           </svg>
-          <span class="header-cart-badge" aria-hidden="true">1</span>
+          <span class="header-cart-badge" aria-hidden="true">0</span>
         </a>
       </div>
     </div>
@@ -100,18 +100,46 @@
       <div class="order-checkout-layout">
         <div id="order-page-success" class="newsletter-card" hidden style="grid-column: 1 / -1; margin-bottom: 24px; border-color: var(--color-success); background-color: #1a2215;">
           <div>
-            <h3 style="color: #6ee7b7; margin-top: 0; font-size: 20px;">🎉 Заказ успешно принят! Номер заявки: #ХК-9214</h3>
-            <p style="margin: 0; color: #d1fae5; font-size: 15px;">Мы отправили чек и детали на указанный e-mail. Менеджер позвонит вам в течение 10 минут.</p>
+            <h3 id="order-success-title" style="color: #6ee7b7; margin-top: 0; font-size: 20px;">Заказ успешно принят! Номер заявки: #ХК-9214</h3>
+            <p id="order-success-details" style="margin: 0 0 8px; color: #d1fae5; font-size: 15px;">Мы отправили чек и детали на указанный e-mail. Менеджер позвонит вам в течение 10 минут.</p>
           </div>
-          <a class="button button--primary" href="catalog.html" style="justify-self: start;">В каталог</a>
+          <a class="button button--primary" href="catalog.html" style="justify-self: start;">Вернуться в каталог</a>
         </div>
 
-        <!-- Форма заказа: пошаговое оформление (Steps 1-4) -->
+        <!-- Форма заказа: пошаговое оформление (Steps 1-5) -->
         <form class="order-form order-form--page" action="#" method="post">
-          <!-- Шаг 1: Контактные данные покупателя -->
-          <section class="checkout-step" aria-labelledby="step-contacts-title">
+          <!-- Шаг 1: Состав заказа и выбор товаров -->
+          <section class="checkout-step" id="checkout-cart-step" aria-labelledby="step-cart-title">
             <div class="checkout-step__header">
               <span class="checkout-step__number">1</span>
+              <h2 class="checkout-step__title" id="step-cart-title">Выбранные игры в заказе</h2>
+            </div>
+
+            <div class="checkout-cart-list" id="checkout-cart-list"></div>
+
+            <div class="checkout-cart-empty" id="checkout-cart-empty" hidden>
+              <p style="margin: 0 0 10px;">Корзина пока пуста. Выберите игру ниже или перейдите в <a href="catalog.html">каталог игр</a>.</p>
+            </div>
+
+            <div class="checkout-quick-add">
+              <label class="order-form__label" for="quick-add-product">Добавить игру в заказ</label>
+              <div class="checkout-quick-add__row">
+                <select class="order-form__select checkout-quick-add__select" id="quick-add-product" aria-label="Выберите настольную игру"></select>
+                <select class="order-form__select checkout-quick-add__bundle" id="quick-add-bundle" aria-label="Выберите комплектацию">
+                  <option value="standard">Базовое издание</option>
+                  <option value="extended">С дополнением</option>
+                </select>
+                <button class="button button--primary checkout-quick-add__btn" type="button" id="quick-add-btn">
+                  + Добавить
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Шаг 2: Контактные данные покупателя -->
+          <section class="checkout-step" aria-labelledby="step-contacts-title">
+            <div class="checkout-step__header">
+              <span class="checkout-step__number">2</span>
               <h2 class="checkout-step__title" id="step-contacts-title">Контактные данные покупателя</h2>
             </div>
             <div class="order-fields-grid">
@@ -139,10 +167,10 @@
             </div>
           </section>
 
-          <!-- Шаг 2: Способ получения заказа -->
+          <!-- Шаг 3: Способ получения заказа -->
           <section class="checkout-step" aria-labelledby="step-delivery-title">
             <div class="checkout-step__header">
-              <span class="checkout-step__number">2</span>
+              <span class="checkout-step__number">3</span>
               <h2 class="checkout-step__title" id="step-delivery-title">Способ получения заказа</h2>
             </div>
 
@@ -206,10 +234,10 @@
             </div>
           </section>
 
-          <!-- Шаг 3: Дополнительные опции к заказу -->
+          <!-- Шаг 4: Дополнительные опции к заказу -->
           <section class="checkout-step" aria-labelledby="step-addons-title">
             <div class="checkout-step__header">
-              <span class="checkout-step__number">3</span>
+              <span class="checkout-step__number">4</span>
               <h2 class="checkout-step__title" id="step-addons-title">Дополнительные опции к заказу</h2>
             </div>
 
@@ -240,10 +268,10 @@
             </div>
           </section>
 
-          <!-- Шаг 4: Подтверждение заказа -->
+          <!-- Шаг 5: Подтверждение заказа -->
           <section class="checkout-step" aria-labelledby="step-submit-title">
             <div class="checkout-step__header">
-              <span class="checkout-step__number">4</span>
+              <span class="checkout-step__number">5</span>
               <h2 class="checkout-step__title" id="step-submit-title">Подтверждение и оформление</h2>
             </div>
 
@@ -256,9 +284,9 @@
             </div>
 
             <div class="checkout-submit-wrap">
-              <button class="button button--primary order-submit-btn" type="submit">
+              <button class="button button--primary order-submit-btn" type="submit" id="order-submit-btn">
                 <span>Подтвердить заказ • </span>
-                <span id="btn-total-val">1 291 руб.</span>
+                <span id="btn-total-val">0 руб.</span>
               </button>
               <p class="order-guarantee-note">
                 🔒 Оплата при получении картой или наличными после осмотра игры • Бесплатная отмена в 1 клик
@@ -271,19 +299,25 @@
         <aside class="order-summary-box" aria-label="Содержимое заказа">
           <h2 class="order-summary-box__title">Ваш заказ</h2>
 
-          <div class="order-summary-row">
-            <span><strong>Каркассон</strong> (Базовое издание) × 1</span>
-            <span>1 990 руб.</span>
+          <div class="order-summary-items" id="summary-items-list">
+            <div class="order-summary-item-row">
+              <span class="order-summary-item-name">Товары не выбраны</span>
+              <span class="order-summary-item-price">0 руб.</span>
+            </div>
           </div>
 
-          <div class="order-summary-row">
-            <span>Скидка по акции</span>
-            <span style="color: var(--color-success);">-500 руб.</span>
+          <div class="order-promo-box">
+            <label class="order-form__label" for="promo-code-input" style="font-size: 13px;">Промокод на скидку</label>
+            <div class="order-promo-form">
+              <input class="order-form__input order-promo-input" id="promo-code-input" type="text" placeholder="KNIGHT2026" autocomplete="off">
+              <button class="button button--secondary order-promo-btn" type="button" id="apply-promo-btn">Применить</button>
+            </div>
+            <p class="order-promo-msg" id="promo-status-msg" hidden></p>
           </div>
 
-          <div class="order-summary-row">
-            <span>Промокод <code>KNIGHT2026</code> (-10%)</span>
-            <span style="color: var(--color-success);">-199 руб.</span>
+          <div class="order-summary-row" id="summary-promo-row" style="display: none;">
+            <span>Скидка по промокоду (-10%)</span>
+            <span id="summary-promo-val" style="color: var(--color-success);">-0 руб.</span>
           </div>
 
           <div class="order-summary-row">
@@ -303,8 +337,10 @@
 
           <div class="order-summary-row order-summary-row--total">
             <span>Итого к оплате:</span>
-            <span id="summary-total-val">1 291 руб.</span>
+            <span id="summary-total-val">0 руб.</span>
           </div>
+
+          <p id="summary-shipping-hint" style="margin: 10px 0 0; font-size: 12px; color: var(--color-muted);"></p>
 
           <div style="margin-top: 20px; font-size: 13px; color: var(--color-muted); line-height: 1.6;">
             <p>🛡️ <strong>Гарантия 100% оригинала:</strong> сертифицированное издание от официального издательства.</p>
@@ -490,6 +526,7 @@
     </div>
   </dialog>
 
+  <script src="js/products-data.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/order.js" defer></script>
 </body>

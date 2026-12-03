@@ -91,14 +91,12 @@ main {
 
 .site-nav__list {
   display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
   padding: 2px 0 4px;
   margin: 0;
   list-style: none;
-  scrollbar-width: none;
 }
 
 .site-nav__list::-webkit-scrollbar {
@@ -116,10 +114,10 @@ main {
   align-items: center;
   justify-content: center;
   width: auto;
-  padding: 7px 14px;
+  padding: 7px 11px;
   border-radius: var(--radius-full);
   min-height: 44px;
-  font-size: 14px;
+  font-size: 13.5px;
   white-space: nowrap;
 }
 
@@ -265,12 +263,6 @@ main {
   .products-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-lg, 24px);
-  }
-}
-
-@media (min-width: 1280px) {
-  .products-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -458,6 +450,7 @@ main {
 .order-form__group,
 .order-form__field {
   display: grid;
+  align-content: start;
   gap: var(--space-xs, 6px);
   margin-bottom: 0;
 }
@@ -675,7 +668,7 @@ main {
   transform: translateY(-2px) scale(0.98);
 }
 
-@media (max-width: 560px) {
+@media (max-width: 1379px) {
   .to-top,
   .back-to-top {
     right: calc(14px + env(safe-area-inset-right, 0px));
@@ -696,7 +689,7 @@ main {
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1380px) {
   .to-top,
   .back-to-top {
     right: 28px;

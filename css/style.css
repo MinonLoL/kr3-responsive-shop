@@ -84,6 +84,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-height, 120px) + var(--space-md));
@@ -761,7 +765,7 @@ dialog {
 
 /* Цена */
 .product-card__price {
-  margin: var(--space-xs) 0;
+  margin: auto 0 var(--space-xs);
   font-size: 20px;
   font-weight: 800;
   color: var(--color-text);
@@ -783,9 +787,9 @@ dialog {
 
 .product-card__badge {
   position: absolute;
-  top: 24px;
-  left: 24px;
-  right: auto;
+  top: 25px;
+  right: 68px;
+  left: auto;
   padding: 4px 10px;
   color: var(--color-white);
   background: linear-gradient(135deg, var(--color-danger), #991b1b);
@@ -2469,8 +2473,15 @@ dialog {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   padding: 8px 0;
   font-size: 14px;
+}
+
+.order-summary-row > span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-align: right;
 }
 
 .order-summary-row--total {
@@ -2886,6 +2897,7 @@ dialog {
   display: grid;
   grid-template-columns: 1fr;
   gap: 14px;
+  align-items: start;
 }
 
 @media (min-width: 640px) {
@@ -3108,19 +3120,41 @@ dialog {
   font-variant-numeric: tabular-nums;
 }
 
+.checkout-step .order-form__field--checkbox {
+  margin-bottom: 18px;
+}
+
 .order-submit-btn {
   width: 100%;
   min-height: 52px;
-  font-size: 16px;
+  padding: 12px 14px;
+  font-size: 15.5px;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
+  line-height: 1.25;
   box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
   border: none;
   cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .checkout-step {
+    padding: 16px;
+  }
+
+  .order-submit-btn {
+    font-size: 14.5px;
+    padding: 12px 10px;
+  }
+}
+
+#btn-total-val {
+  white-space: nowrap;
 }
 
 .order-submit-btn:hover {
@@ -3278,23 +3312,26 @@ dialog {
 /* Всплывающее уведомление (Toast) */
 .shop-toast {
   position: fixed;
-  top: 24px;
-  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  left: 24px;
+  right: auto;
+  top: auto;
   z-index: 9999;
   display: flex;
   align-items: center;
   gap: 10px;
+  max-width: min(440px, calc(100vw - 48px));
   padding: 12px 20px;
   background-color: #1a130b;
   color: #fdfbf7;
   border: 1.5px solid var(--color-primary);
   border-radius: var(--radius-full);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(245, 158, 11, 0.25);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75), 0 0 18px rgba(245, 158, 11, 0.28);
   font-size: 14px;
   font-weight: 600;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(-16px);
+  transform: translateY(16px);
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
@@ -3305,10 +3342,11 @@ dialog {
 
 @media (max-width: 640px) {
   .shop-toast {
-    top: 16px;
+    top: auto;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
     right: 16px;
     left: 16px;
-    bottom: auto;
+    max-width: none;
     justify-content: center;
     text-align: center;
   }
@@ -3564,5 +3602,340 @@ dialog {
   .product-card.is-tilting:hover {
     transform: none;
   }
+}
+
+/* ==========================================================================
+   14. Полноценная корзина, выбор товаров и динамические карточки (v2)
+   ========================================================================== */
+
+.product-card__actions {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.product-card__actions .product-card__button {
+  margin-top: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.product-card__details-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+@media (max-width: 380px) {
+  .product-card__actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Корзина и выбор товаров на странице заказа (order.html) */
+.checkout-cart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.checkout-cart-item {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  background-color: #201710;
+  border: 1px solid rgba(229, 169, 60, 0.25);
+  border-radius: var(--radius-sm);
+}
+
+.checkout-cart-item__thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(229, 169, 60, 0.25);
+}
+
+.checkout-cart-item__info {
+  min-width: 0;
+}
+
+.checkout-cart-item__title {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fdfbf7;
+  text-decoration: none;
+  margin-bottom: 3px;
+}
+
+.checkout-cart-item__title:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.checkout-cart-item__meta {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.checkout-cart-item__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkout-cart-qty {
+  display: inline-flex;
+  align-items: center;
+  background-color: #16100a;
+  border: 1px solid rgba(229, 169, 60, 0.35);
+  border-radius: var(--radius-sm);
+}
+
+.checkout-cart-qty__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 36px;
+  background: transparent;
+  border: none;
+  color: var(--color-primary);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.checkout-cart-qty__btn:hover {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+
+.checkout-cart-qty__val {
+  min-width: 24px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.checkout-cart-item__total {
+  min-width: 82px;
+  text-align: right;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.checkout-cart-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 36px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  font-size: 18px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.checkout-cart-remove:hover {
+  color: var(--color-danger);
+  background-color: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+@media (max-width: 600px) {
+  .checkout-cart-item {
+    grid-template-columns: 48px 1fr;
+  }
+
+  .checkout-cart-item__thumb {
+    width: 48px;
+    height: 48px;
+  }
+
+  .checkout-cart-item__controls {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid rgba(229, 169, 60, 0.12);
+  }
+}
+
+.checkout-cart-empty {
+  padding: 20px;
+  text-align: center;
+  background-color: #201710;
+  border: 1.5px dashed rgba(229, 169, 60, 0.35);
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  margin-bottom: 16px;
+}
+
+.checkout-quick-add {
+  padding-top: 14px;
+  border-top: 1px solid rgba(229, 169, 60, 0.18);
+}
+
+.checkout-quick-add__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.checkout-quick-add__select,
+.checkout-quick-add__bundle {
+  height: 44px;
+  min-height: 44px;
+  padding: 8px 38px 8px 14px !important;
+  text-overflow: ellipsis;
+}
+
+.checkout-quick-add__select {
+  flex: 1 1 210px;
+}
+
+.checkout-quick-add__bundle {
+  flex: 0 1 210px;
+}
+
+.checkout-quick-add__btn {
+  min-height: 44px;
+  padding: 10px 18px;
+  flex-shrink: 0;
+}
+
+/* Промокод в сводке заказа */
+.order-promo-box {
+  margin: 14px 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border-light);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.order-promo-form {
+  display: flex;
+  gap: 8px;
+}
+
+.order-promo-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.order-promo-btn {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.order-promo-msg {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--color-success);
+}
+
+.order-promo-msg--error {
+  color: var(--color-danger);
+}
+
+.order-summary-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.order-summary-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.order-summary-item-name {
+  color: #fdfbf7;
+}
+
+.order-summary-item-price {
+  color: #e5dccf;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Карточки других игр внизу product.html */
+.product-switch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px;
+  margin-top: var(--space-md);
+}
+
+.product-mini-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: var(--color-text);
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.product-mini-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.product-mini-card__img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.product-mini-card__title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fdfbf7;
+}
+
+.product-mini-card__price {
+  margin: 0;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--color-primary);
 }
 
