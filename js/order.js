@@ -88,8 +88,8 @@
     if (!product) return;
     const stdOpt = quickBundleSelect.querySelector('option[value="standard"]');
     const extOpt = quickBundleSelect.querySelector('option[value="extended"]');
-    if (stdOpt) stdOpt.textContent = `Базовое издание (${formatPrice(product.price)})`;
-    if (extOpt) extOpt.textContent = `${product.extendedName || 'С дополнением'} (+${formatPrice(product.extendedAdd)})`;
+    if (stdOpt) stdOpt.textContent = `Базовое • ${new Intl.NumberFormat('ru-RU').format(Math.round(product.price))} ₽`;
+    if (extOpt) extOpt.textContent = `С доп. (+${new Intl.NumberFormat('ru-RU').format(Math.round(product.extendedAdd))} ₽)`;
   }
 
   function renderCartList() {
@@ -245,6 +245,9 @@
     if (summaryShippingHint) {
       if (itemsSubtotal === 0) {
         summaryShippingHint.textContent = 'Бесплатная доставка курьером при сумме заказа от 3 500 руб.';
+        summaryShippingHint.style.color = 'var(--color-muted)';
+      } else if (selectedMethod === 'pickup') {
+        summaryShippingHint.textContent = 'Выбран бесплатный самовывоз из шоурума. Курьер также бесплатен от 3 500 руб.';
         summaryShippingHint.style.color = 'var(--color-muted)';
       } else if (itemsSubtotal < FREE_SHIPPING_THRESHOLD) {
         const diff = FREE_SHIPPING_THRESHOLD - itemsSubtotal;

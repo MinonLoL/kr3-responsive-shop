@@ -84,6 +84,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-height, 120px) + var(--space-md));
@@ -761,7 +765,7 @@ dialog {
 
 /* Цена */
 .product-card__price {
-  margin: var(--space-xs) 0;
+  margin: auto 0 var(--space-xs);
   font-size: 20px;
   font-weight: 800;
   color: var(--color-text);
@@ -783,9 +787,9 @@ dialog {
 
 .product-card__badge {
   position: absolute;
-  top: 24px;
-  left: 24px;
-  right: auto;
+  top: 25px;
+  right: 68px;
+  left: auto;
   padding: 4px 10px;
   color: var(--color-white);
   background: linear-gradient(135deg, var(--color-danger), #991b1b);
@@ -2469,8 +2473,15 @@ dialog {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   padding: 8px 0;
   font-size: 14px;
+}
+
+.order-summary-row > span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-align: right;
 }
 
 .order-summary-row--total {
@@ -2886,6 +2897,7 @@ dialog {
   display: grid;
   grid-template-columns: 1fr;
   gap: 14px;
+  align-items: start;
 }
 
 @media (min-width: 640px) {
@@ -3108,19 +3120,41 @@ dialog {
   font-variant-numeric: tabular-nums;
 }
 
+.checkout-step .order-form__field--checkbox {
+  margin-bottom: 18px;
+}
+
 .order-submit-btn {
   width: 100%;
   min-height: 52px;
-  font-size: 16px;
+  padding: 12px 14px;
+  font-size: 15.5px;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
+  line-height: 1.25;
   box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
   border: none;
   cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .checkout-step {
+    padding: 16px;
+  }
+
+  .order-submit-btn {
+    font-size: 14.5px;
+    padding: 12px 10px;
+  }
+}
+
+#btn-total-val {
+  white-space: nowrap;
 }
 
 .order-submit-btn:hover {
@@ -3278,23 +3312,26 @@ dialog {
 /* Всплывающее уведомление (Toast) */
 .shop-toast {
   position: fixed;
-  top: 24px;
-  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  left: 24px;
+  right: auto;
+  top: auto;
   z-index: 9999;
   display: flex;
   align-items: center;
   gap: 10px;
+  max-width: min(440px, calc(100vw - 48px));
   padding: 12px 20px;
   background-color: #1a130b;
   color: #fdfbf7;
   border: 1.5px solid var(--color-primary);
   border-radius: var(--radius-full);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(245, 158, 11, 0.25);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75), 0 0 18px rgba(245, 158, 11, 0.28);
   font-size: 14px;
   font-weight: 600;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(-16px);
+  transform: translateY(16px);
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
@@ -3305,10 +3342,11 @@ dialog {
 
 @media (max-width: 640px) {
   .shop-toast {
-    top: 16px;
+    top: auto;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
     right: 16px;
     left: 16px;
-    bottom: auto;
+    max-width: none;
     justify-content: center;
     text-align: center;
   }
@@ -3571,7 +3609,7 @@ dialog {
    ========================================================================== */
 
 .product-card__actions {
-  margin-top: auto;
+  margin-top: 6px;
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
@@ -3584,6 +3622,7 @@ dialog {
   min-height: 44px;
   padding: 10px 12px;
   font-size: 14px;
+  white-space: nowrap;
 }
 
 .product-card__details-link {
@@ -3759,18 +3798,25 @@ dialog {
 .checkout-quick-add__row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
   margin-top: 8px;
 }
 
-.checkout-quick-add__select {
-  flex: 1 1 220px;
+.checkout-quick-add__select,
+.checkout-quick-add__bundle {
+  height: 44px;
   min-height: 44px;
+  padding: 8px 38px 8px 14px !important;
+  text-overflow: ellipsis;
+}
+
+.checkout-quick-add__select {
+  flex: 1 1 210px;
 }
 
 .checkout-quick-add__bundle {
-  flex: 0 1 200px;
-  min-height: 44px;
+  flex: 0 1 210px;
 }
 
 .checkout-quick-add__btn {
